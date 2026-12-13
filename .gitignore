@@ -10,9 +10,27 @@ node_modules
 /build
 /dist
 
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editor
+.idea
+*.swp
+*.swo
+
 # OS
 .DS_Store
 Thumbs.db
+
+# Misc
+*.local
+.cache
+coverage
 
 # Env
 .env
