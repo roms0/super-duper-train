@@ -127,3 +127,35 @@
 		@apply font-sans;
 	}
 }
+
+@keyframes bunny-hop {
+	0% {
+		transform: translateY(8px) scale(0.6);
+		opacity: 0;
+	}
+	55% {
+		transform: translateY(-5px) scale(1.1);
+		opacity: 1;
+	}
+	100% {
+		transform: translateY(0) scale(1);
+		opacity: 1;
+	}
+}
+
+.bunny-hop {
+	animation: bunny-hop 0.6s ease-out both;
+}
+
+@keyframes wave-bob {
+	from {
+		transform: translateY(0);
+	}
+	to {
+		transform: translateY(-3px);
+	}
+}
+
+.wave-bob {
+	animation: wave-bob 1.2s ease-in-out infinite alternate;
+}
