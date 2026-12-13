@@ -6,6 +6,7 @@
 	import { Textarea } from '$lib/components/ui/textarea/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import { logGenerated, type Arrangement, type GeneratedItem } from '$lib/generate.js';
+	import { decodeText, encodeArrangement } from '$lib/codec.js';
 
 	type Row = { word: string; question: string };
 
@@ -68,7 +69,7 @@
 
 	function download() {
 		if (!arrangement) return;
-		const json = JSON.stringify(arrangement, null, 2);
+		const json = JSON.stringify(encodeArrangement(arrangement), null, 2);
 		const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
 		const link = document.createElement('a');
 		link.href = url;
@@ -96,7 +97,7 @@
 						typeof (item as { w?: unknown }).w === 'string' &&
 						typeof (item as { q?: unknown }).q === 'string'
 				)
-				.map((item) => ({ word: item.w, question: item.q }));
+				.map((item) => ({ word: decodeText(item.w), question: decodeText(item.q) }));
 			rows = loaded.length ? loaded : [{ word: '', question: '' }];
 		} catch {
 			// некорректный json — оставляем таблицу как есть

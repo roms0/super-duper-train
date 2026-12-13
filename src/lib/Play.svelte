@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Button } from '$lib/components/ui/button/index.js';
 	import type { Arrangement } from '$lib/generate.js';
+	import { decodeArrangement } from '$lib/codec.js';
 	import Preview from '$lib/Preview.svelte';
 
 	let arrangement = $state<Arrangement | null>(null);
@@ -35,7 +36,7 @@
 				arrangement = null;
 				return;
 			}
-			arrangement = parsed;
+			arrangement = decodeArrangement(parsed);
 		} catch {
 			error = 'файл не является корректным json';
 			arrangement = null;
