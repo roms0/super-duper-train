@@ -295,8 +295,8 @@
 				<input
 					bind:value={answer}
 					type="text"
-					placeholder="ответ"
-					aria-label="ответ"
+					placeholder="твой ответ"
+					aria-label="твой ответ"
 					class="w-full rounded-md border border-input bg-background px-2 py-1.5 font-mono text-base tracking-[0.12em] uppercase placeholder:font-sans placeholder:normal-case placeholder:tracking-normal placeholder:text-muted-foreground/50 focus-visible:outline-none"
 				/>
 			{/if}
@@ -312,7 +312,7 @@
 			<div
 				class="sticky top-0 z-10 border-b bg-background px-3 py-1.5 text-xs text-muted-foreground/60"
 			>
-				пересекаются
+				пересекает ({visibleWords.length})
 			</div>
 		{/if}
 		{#each visibleWords as i (i)}
@@ -332,9 +332,15 @@
 						marked={rowMarked(i)}
 					/>
 				</div>
-				<span class="ml-2 w-1/3 shrink-0 truncate text-xs text-muted-foreground/60"
+				<span class="ml-2 line-clamp-2 w-1/3 shrink-0 text-xs leading-snug text-muted-foreground/60"
 					>{items[i].q}</span
 				>
+				<span
+					class="ml-2 w-5 shrink-0 text-right text-xs tabular-nums text-muted-foreground/50"
+					title={`связей с другими словами: ${neighbours[i].size}`}
+				>
+					{neighbours[i].size}
+				</span>
 			</button>
 		{/each}
 		{#if visibleWords.length === 0}
