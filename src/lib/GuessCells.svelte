@@ -6,8 +6,14 @@
 	let {
 		cells,
 		solved = false,
-		marked = new Set<number>()
-	}: { cells: Cell[]; solved?: boolean; marked?: Set<number> } = $props();
+		marked = new Set<number>(),
+		showBunny = false
+	}: {
+		cells: Cell[];
+		solved?: boolean;
+		marked?: Set<number>;
+		showBunny?: boolean;
+	} = $props();
 </script>
 
 <div class="inline-flex items-start gap-[0.35em] whitespace-nowrap font-mono text-sm">
@@ -20,7 +26,7 @@
 						: cell.locked
 							? 'text-primary'
 							: ''
-					: 'text-muted-foreground/30'}"
+					: 'text-foreground'}"
 				>{#if cell.value}{cell.value}{:else}<span class="text-[0.7em]">・</span>{/if}</span
 			><span
 				class="absolute top-5 left-1/2 w-[1ch] -translate-x-1/2 text-center text-[8px] leading-none {solved ||
@@ -28,11 +34,13 @@
 				cell.locked
 					? marked.has(i)
 						? 'text-pink-500 [-webkit-text-stroke:0.3px_currentColor]'
-						: 'text-muted-foreground/60'
+						: i % 2 === 0
+							? 'text-muted-foreground'
+							: 'text-muted-foreground/60'
 					: 'invisible'}">{i + 1}</span
 			></span
 		>{/each}
-	{#if solved}
+	{#if showBunny && solved}
 		<img
 			src={bunny}
 			alt=""

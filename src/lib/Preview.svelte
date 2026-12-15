@@ -2,6 +2,7 @@
 	import { untrack } from 'svelte';
 	import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 	import X from '@lucide/svelte/icons/x';
+	import Link2 from '@lucide/svelte/icons/link-2';
 	import CircleQuestionMark from '@lucide/svelte/icons/circle-question-mark';
 	import waves from '../../pics/wave.webp';
 	import bunny from '../../pics/bunny.webp';
@@ -180,6 +181,46 @@
 
 	let answer = $state('');
 
+	let listEl = $state<HTMLDivElement | null>(null);
+	let hiddenAbove = $state(0);
+	let hiddenBelow = $state(0);
+
+	// Сколько строк списка скрыто над и под видимой областью.
+	function updateHiddenCounts() {
+		if (!listEl) return;
+		const listRect = listEl.getBoundingClientRect();
+		const head = listEl.querySelector<HTMLElement>('[data-list-head]');
+		const foot = listEl.querySelector<HTMLElement>('[data-list-foot]');
+		const top = head ? head.getBoundingClientRect().bottom : listRect.top;
+		const bottom = foot ? foot.getBoundingClientRect().top : listRect.bottom;
+		let above = 0;
+		let below = 0;
+		for (const row of listEl.querySelectorAll<HTMLElement>('[data-word-row]')) {
+			const rect = row.getBoundingClientRect();
+			if (rect.bottom <= top) above++;
+			else if (rect.top >= bottom) below++;
+		}
+		hiddenAbove = above;
+		hiddenBelow = below;
+	}
+
+	$effect(() => {
+		void visibleWords;
+		void linkedWord;
+		void activeTab;
+		if (!listEl) return;
+		const onScroll = () => updateHiddenCounts();
+		listEl.addEventListener('scroll', onScroll, { passive: true });
+		const observer = new ResizeObserver(updateHiddenCounts);
+		observer.observe(listEl);
+		const frame = requestAnimationFrame(updateHiddenCounts);
+		return () => {
+			cancelAnimationFrame(frame);
+			listEl?.removeEventListener('scroll', onScroll);
+			observer.disconnect();
+		};
+	});
+
 	function openWord(wordIndex: number) {
 		answer = '';
 		linkedWord = linkedWord === wordIndex ? null : wordIndex;
@@ -289,6 +330,7 @@
 					cells={wordCells[linkedWord] ?? []}
 					solved={solvedWords[linkedWord]}
 					marked={cardMarked}
+					showBunny
 				/>
 			</div>
 			{#if !solvedWords[linkedWord]}
@@ -305,23 +347,34 @@
 
 	<div
 		id="words-list"
+		bind:this={listEl}
 		role="tabpanel"
-		class="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain rounded-lg border"
+		class="flex min-h-0 flex-1 touch-pan-y flex-col overflow-y-auto overscroll-contain rounded-lg border"
 	>
-		{#if linkedWord !== null}
-			<div
-				class="sticky top-0 z-10 border-b bg-background px-3 py-1.5 text-xs text-muted-foreground/60"
+		<div
+			data-list-head
+			class="sticky top-0 z-10 grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 border-b bg-background px-3 py-1.5 text-xs text-muted-foreground/60"
+		>
+			<span class="flex items-center gap-1.5 text-left">
+				<span class="truncate"
+					>{linkedWord !== null ? `пересекает (${visibleWords.length})` : ''}</span
+				>
+			</span>
+			<span class="tabular-nums" title="слов скрыто выше"
+				>{hiddenAbove > 0 ? `+${hiddenAbove}` : '—'}</span
 			>
-				пересекает ({visibleWords.length})
-			</div>
-		{/if}
+			<span class="flex items-center justify-end">
+				<Link2 class="size-2.5 shrink-0" />
+			</span>
+		</div>
 		{#each visibleWords as i (i)}
 			<button
 				type="button"
+				data-word-row
 				onclick={() => openWord(i)}
 				aria-pressed={linkedWord === i}
 				aria-label={`связанные слова: ${items[i].w}`}
-				class="flex w-full items-center px-3 py-1.5 text-left transition-colors {i % 2 === 1
+				class="flex w-full shrink-0 items-center px-3 py-1.5 text-left transition-colors {i % 2 === 1
 					? 'bg-muted/30'
 					: ''} {linkedWord === i ? 'bg-primary/10' : 'hover:bg-muted/50'}"
 			>
@@ -332,11 +385,22 @@
 						marked={rowMarked(i)}
 					/>
 				</div>
-				<span class="ml-2 line-clamp-2 w-1/3 shrink-0 text-xs leading-snug text-muted-foreground/60"
-					>{items[i].q}</span
-				>
+				{#if solvedWords[i]}
+					<span class="ml-2 flex w-1/3 shrink-0 items-center justify-center">
+						<img
+							src={bunny}
+							alt=""
+							draggable="false"
+							class="h-3 w-3 object-contain [image-rendering:pixelated] bunny-hop"
+						/>
+					</span>
+				{:else}
+					<span class="ml-2 line-clamp-2 w-1/3 shrink-0 text-xs leading-snug text-muted-foreground/60"
+						>{items[i].q}</span
+					>
+				{/if}
 				<span
-					class="ml-2 w-5 shrink-0 text-right text-xs tabular-nums text-muted-foreground/50"
+					class="ml-1.5 flex w-3 shrink-0 justify-center text-center text-[10px] leading-none tabular-nums text-foreground"
 					title={`связей с другими словами: ${neighbours[i].size}`}
 				>
 					{neighbours[i].size}
@@ -345,7 +409,7 @@
 		{/each}
 		{#if visibleWords.length === 0}
 			{#if activeTab === 'open'}
-				<div class="flex h-full items-center justify-center gap-2">
+				<div class="flex min-h-48 items-center justify-center gap-2">
 					{#each [0, 1, 2] as wave, index (wave)}
 						<img
 							src={waves}
@@ -368,6 +432,14 @@
 				<p class="py-6 text-center text-xs text-muted-foreground">ничего не найдено</p>
 			{/if}
 		{/if}
+		<div
+			data-list-foot
+			class="sticky bottom-0 z-10 mt-auto flex shrink-0 items-center justify-center border-t bg-background px-3 py-1.5 text-xs text-muted-foreground/60"
+		>
+			<span class="tabular-nums" title="слов скрыто ниже"
+				>{hiddenBelow > 0 ? `+${hiddenBelow}` : '—'}</span
+			>
+		</div>
 	</div>
 </main>
 
