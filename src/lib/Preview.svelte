@@ -345,6 +345,12 @@
 		</div>
 	{/if}
 
+	{#if linkedWord !== null}
+		<div class="shrink-0 px-1 text-xs text-muted-foreground/60">
+			пересечений: <span class="tabular-nums">{visibleWords.length}</span>
+		</div>
+	{/if}
+
 	<div
 		id="words-list"
 		bind:this={listEl}
@@ -353,13 +359,12 @@
 	>
 		<div
 			data-list-head
-			class="sticky top-0 z-10 grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 border-b bg-background px-3 py-1.5 text-xs text-muted-foreground/60"
+			class="sticky top-0 z-10 grid shrink-0 grid-cols-[auto_1fr_auto_1fr] items-center gap-2 border-b bg-background px-3 py-1.5 text-xs text-muted-foreground/60"
 		>
-			<span class="flex items-center gap-1.5 text-left">
-				<span class="truncate"
-					>{linkedWord !== null ? `пересекает (${visibleWords.length})` : ''}</span
-				>
-			</span>
+			<span class="w-3 text-center text-[10px] leading-none tabular-nums text-muted-foreground/50"
+				>#</span
+			>
+			<span></span>
 			<span class="tabular-nums" title="слов скрыто выше"
 				>{hiddenAbove > 0 ? `+${hiddenAbove}` : '—'}</span
 			>
@@ -367,7 +372,7 @@
 				<Link2 class="size-2.5 shrink-0" />
 			</span>
 		</div>
-		{#each visibleWords as i (i)}
+		{#each visibleWords as i, rowIndex (i)}
 			<button
 				type="button"
 				data-word-row
@@ -378,29 +383,33 @@
 					? 'bg-muted/30'
 					: ''} {linkedWord === i ? 'bg-primary/10' : 'hover:bg-muted/50'}"
 			>
-				<div class="min-w-0 flex-1 overflow-hidden">
-					<GuessCells
-						cells={wordCells[i] ?? []}
-						solved={solvedWords[i]}
-						marked={rowMarked(i)}
-					/>
-				</div>
-				{#if solvedWords[i]}
-					<span class="ml-2 flex w-1/3 shrink-0 items-center justify-center">
+				<span
+					class="mr-2 flex w-3 shrink-0 items-center justify-center text-[10px] leading-none tabular-nums text-muted-foreground/50"
+				>
+					{#if solvedWords[i]}
 						<img
 							src={bunny}
 							alt=""
 							draggable="false"
 							class="h-3 w-3 object-contain [image-rendering:pixelated] bunny-hop"
 						/>
-					</span>
-				{:else}
-					<span class="ml-2 line-clamp-2 w-1/3 shrink-0 text-xs leading-snug text-muted-foreground/60"
+					{:else}
+						{rowIndex + 1}
+					{/if}
+				</span>
+				<div class="min-w-0 flex-1 overflow-hidden">
+					<GuessCells
+						cells={wordCells[i] ?? []}
+						solved={solvedWords[i]}
+						marked={rowMarked(i)}
+					/>
+					<span
+						class="mt-0.5 line-clamp-2 block text-[11px] leading-snug text-muted-foreground/60"
 						>{items[i].q}</span
 					>
-				{/if}
+				</div>
 				<span
-					class="ml-1.5 flex w-3 shrink-0 justify-center text-center text-[10px] leading-none tabular-nums text-foreground"
+					class="ml-1.5 flex w-3 shrink-0 justify-center text-center text-[10px] leading-none tabular-nums text-muted-foreground/50"
 					title={`связей с другими словами: ${neighbours[i].size}`}
 				>
 					{neighbours[i].size}
